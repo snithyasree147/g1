@@ -68,9 +68,16 @@
       </button>
 
       <div class="circuit" aria-label="Electrical flow circuit">
+        <span class="circuit-terminal source-terminal" aria-hidden="true">SOURCE</span>
+        <span class="circuit-terminal load-terminal" aria-hidden="true">LOAD</span>
         <span class="circuit-line"></span>
         <span class="flow-dot"></span>
         <span class="circuit-status" id="circuitStatus">FLOW: OFF</span>
+      </div>
+
+      <div class="current-success" id="currentSuccess" role="status" aria-live="polite" aria-hidden="true">
+        <span>⚡</span>
+        <div><small>CURRENT FLOW ESTABLISHED</small><strong>Commutator aligned — circuit complete!</strong></div>
       </div>
 
       <div class="player" id="player" aria-label="Player character">

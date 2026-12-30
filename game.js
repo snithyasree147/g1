@@ -10,6 +10,7 @@ const guideText = document.getElementById("guideText");
 const interactionPrompt = document.getElementById("interactionPrompt");
 const circuit = document.querySelector(".circuit");
 const circuitStatus = document.getElementById("circuitStatus");
+const currentSuccess = document.getElementById("currentSuccess");
 const floraSwitches = [...document.querySelectorAll(".flora-switch")];
 
 let active = false;
@@ -82,9 +83,16 @@ function interactWithSwitch(switchElement) {
     ? `${switchName === "fern" ? "The fern" : "The moss"} commutator now closes its branch. Electricity can flow through the circuit until the switch is pressed again.`
     : `${switchName === "fern" ? "The fern" : "The moss"} branch is open. Pressing the flora separates the contacts and stops that part of the electrical flow.`;
   switchGuide.classList.add("visible");
-  const circuitFlows = pressedSwitches.size > 0;
+  const circuitFlows = floraSwitches.every((item) => pressedSwitches.has(item.dataset.switch));
   circuit.classList.toggle("flowing", circuitFlows);
-  circuitStatus.textContent = circuitFlows ? "FLOW: ACTIVE" : "FLOW: OFF";
+  circuitStatus.textContent = circuitFlows ? "FLOW: COMPLETE" : "FLOW: OFF";
+  currentSuccess.classList.toggle("visible", circuitFlows);
+  if (circuitFlows) {
+    currentSuccess.setAttribute("aria-hidden", "false");
+    playTone(880, 0.22);
+  } else {
+    currentSuccess.setAttribute("aria-hidden", "true");
+  }
   playTone(isPressed ? 740 : 330, 0.13);
 }
 

@@ -288,6 +288,19 @@ button, a { font: inherit; }
   height:2px;
   background:rgba(243,234,214,.22);
 }
+.circuit-terminal {
+  position:absolute;
+  top:-2px;
+  z-index:2;
+  padding:4px 7px;
+  border:1px solid rgba(243,234,214,.28);
+  background:#102d25;
+  color:rgba(243,234,214,.55);
+  font-size:6px;
+  letter-spacing:.12em;
+}
+.source-terminal { left:-24px; }
+.load-terminal { right:-20px; }
 .flow-dot {
   position:absolute;
   left:0;
@@ -311,6 +324,27 @@ button, a { font: inherit; }
 }
 .circuit.flowing .circuit-status { color:#e7c977; }
 @keyframes flow { from { left:0; } to { left:calc(100% - 8px); } }
+.current-success {
+  position:absolute;
+  z-index:28;
+  left:50%;
+  top:27%;
+  display:flex;
+  gap:13px;
+  align-items:center;
+  padding:13px 18px;
+  border:1px solid rgba(216,182,106,.7);
+  background:rgba(7,27,22,.94);
+  box-shadow:0 12px 36px rgba(0,0,0,.35), 0 0 24px rgba(216,182,106,.16);
+  transform:translate(-50%, -8px);
+  opacity:0;
+  pointer-events:none;
+  transition:.35s;
+}
+.current-success.visible { opacity:1; transform:translate(-50%,0); }
+.current-success > span { color:#e7c977;font-size:24px; }
+.current-success small { display:block;margin-bottom:4px;color:#e7c977;font-size:7px;letter-spacing:.18em; }
+.current-success strong { color:var(--cream);font-size:12px;font-weight:500; }
 
 .player {
   position:absolute;
