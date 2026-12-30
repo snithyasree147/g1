@@ -446,6 +446,46 @@ button, a { font: inherit; }
 .current-success small { display:block;margin-bottom:4px;color:#e7c977;font-size:7px;letter-spacing:.18em; }
 .current-success strong { color:var(--cream);font-size:12px;font-weight:500; }
 
+.sync-feedback {
+  position:absolute;
+  z-index:27;
+  left:50%;
+  top:33%;
+  display:flex;
+  gap:9px;
+  align-items:center;
+  padding:8px 12px;
+  border:1px solid rgba(243,234,214,.18);
+  background:rgba(7,27,22,.82);
+  color:rgba(243,234,214,.55);
+  font-size:7px;
+  letter-spacing:.16em;
+  transform:translateX(-50%);
+  transition:.3s;
+}
+.sync-pulse {
+  width:7px;
+  height:7px;
+  border:1px solid rgba(243,234,214,.45);
+  border-radius:50%;
+}
+.sync-feedback.synced {
+  border-color:rgba(216,182,106,.72);
+  color:#e7c977;
+  box-shadow:0 0 18px rgba(216,182,106,.16);
+}
+.sync-feedback.synced .sync-pulse {
+  border:0;
+  background:#e7c977;
+  box-shadow:0 0 11px #e7c977;
+  animation:syncPulse 1s ease-out infinite;
+}
+.rotor.sync-target {
+  border-color:#e7c977;
+  box-shadow:0 0 22px rgba(216,182,106,.28), inset 0 0 22px rgba(216,182,106,.12);
+}
+@keyframes syncPulse { 50% { transform:scale(1.55); opacity:.45; } }
+
 .player {
   position:absolute;
   z-index:20;

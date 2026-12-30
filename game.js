@@ -17,6 +17,8 @@ const rotorOneDirection = document.getElementById("rotorOneDirection");
 const rotorTwoDirection = document.getElementById("rotorTwoDirection");
 const rotorConnections = document.getElementById("rotorConnections");
 const rotorLinkStatus = document.getElementById("rotorLinkStatus");
+const syncFeedback = document.getElementById("syncFeedback");
+const syncText = document.getElementById("syncText");
 const floraSwitches = [...document.querySelectorAll(".flora-switch")];
 
 let active = false;
@@ -33,6 +35,7 @@ let guideShown = false;
 let nearbySwitch = null;
 let rotorOneClockwise = true;
 let rotorTwoClockwise = false;
+let successfulAlignment = false;
 
 const platformElements = [...document.querySelectorAll(".platform:not(.platform-ground)")];
 const platformRects = () => platformElements.map((platform) => {
@@ -91,38 +94,43 @@ function interactWithSwitch(switchElement) {
     ? `${switchName === "fern" ? "The fern" : "The moss"} commutator now closes its branch. Electricity can flow through the circuit until the switch is pressed again.`
     : `${switchName === "fern" ? "The fern" : "The moss"} branch is open. Pressing the flora separates the contacts and stops that part of the electrical flow.`;
   switchGuide.classList.add("visible");
-  const circuitFlows = floraSwitches.every((item) => pressedSwitches.has(item.dataset.switch)) && rotorOneClockwise !== rotorTwoClockwise;
+  updateElectricalPaths();
+  playTone(isPressed ? 740 : 330, 0.13);
+}
+
+function updateElectricalPaths() {
+  const commutatorsAligned = floraSwitches.every((item) => pressedSwitches.has(item.dataset.switch));
+  const rotorsConnected = rotorOneClockwise !== rotorTwoClockwise;
+  const circuitFlows = commutatorsAligned && rotorsConnected;
+  rotorConnections.classList.toggle("linked", rotorsConnected);
+  rotorLinkStatus.textContent = rotorsConnected ? "ROTOR LINK: CONNECTED" : "ROTOR LINK: ALIGNING";
+  rotorOne.classList.toggle("sync-target", circuitFlows);
+  rotorTwo.classList.toggle("sync-target", circuitFlows);
+  syncFeedback.classList.toggle("synced", circuitFlows);
+  syncText.textContent = circuitFlows
+    ? "ROTOR PATHS SYNCHRONIZED"
+    : commutatorsAligned
+      ? "COMMUTATORS READY — WAITING FOR ROTOR ALIGNMENT"
+      : "ADJUST BOTH COMMUTATORS TO COMPLETE THE PATH";
   circuit.classList.toggle("flowing", circuitFlows);
-  circuitStatus.textContent = circuitFlows ? "FLOW: COMPLETE" : "FLOW: OFF";
+  circuitStatus.textContent = circuitFlows ? "FLOW: SYNCHRONIZED" : "FLOW: OFF";
   currentSuccess.classList.toggle("visible", circuitFlows);
   if (circuitFlows) {
     currentSuccess.setAttribute("aria-hidden", "false");
-    playTone(880, 0.22);
+    currentSuccess.querySelector("strong").textContent = "Rotors synchronized — electrical paths complete!";
+    if (!successfulAlignment) playTone(880, 0.22);
+    successfulAlignment = true;
   } else {
     currentSuccess.setAttribute("aria-hidden", "true");
+    successfulAlignment = false;
   }
-  playTone(isPressed ? 740 : 330, 0.13);
 }
 
 function updateRotorDirection(element, directionLabel, clockwise) {
   element.classList.toggle("reversed", !clockwise);
   directionLabel.textContent = clockwise ? "CW" : "CCW";
   element.setAttribute("aria-label", `${clockwise ? "Clockwise" : "Counterclockwise"} rotating rotor`);
-  const commutatorsAligned = floraSwitches.every((item) => pressedSwitches.has(item.dataset.switch));
-  const rotorsConnected = rotorOneClockwise !== rotorTwoClockwise;
-  rotorConnections.classList.toggle("linked", rotorsConnected);
-  rotorLinkStatus.textContent = rotorsConnected ? "ROTOR LINK: CONNECTED" : "ROTOR LINK: ALIGNING";
-  if (commutatorsAligned && rotorsConnected) {
-    circuit.classList.add("flowing");
-    circuitStatus.textContent = "FLOW: COMPLETE";
-    currentSuccess.classList.add("visible");
-    currentSuccess.setAttribute("aria-hidden", "false");
-  } else if (commutatorsAligned) {
-    circuit.classList.remove("flowing");
-    circuitStatus.textContent = "FLOW: WAITING FOR ROTORS";
-    currentSuccess.classList.remove("visible");
-    currentSuccess.setAttribute("aria-hidden", "true");
-  }
+  updateElectricalPaths();
 }
 
 setInterval(() => {
