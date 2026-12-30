@@ -11,6 +11,12 @@ const interactionPrompt = document.getElementById("interactionPrompt");
 const circuit = document.querySelector(".circuit");
 const circuitStatus = document.getElementById("circuitStatus");
 const currentSuccess = document.getElementById("currentSuccess");
+const rotorOne = document.getElementById("rotorOne");
+const rotorTwo = document.getElementById("rotorTwo");
+const rotorOneDirection = document.getElementById("rotorOneDirection");
+const rotorTwoDirection = document.getElementById("rotorTwoDirection");
+const rotorConnections = document.getElementById("rotorConnections");
+const rotorLinkStatus = document.getElementById("rotorLinkStatus");
 const floraSwitches = [...document.querySelectorAll(".flora-switch")];
 
 let active = false;
@@ -25,6 +31,8 @@ const keys = new Set();
 const pressedSwitches = new Set();
 let guideShown = false;
 let nearbySwitch = null;
+let rotorOneClockwise = true;
+let rotorTwoClockwise = false;
 
 const platformElements = [...document.querySelectorAll(".platform:not(.platform-ground)")];
 const platformRects = () => platformElements.map((platform) => {
@@ -83,7 +91,7 @@ function interactWithSwitch(switchElement) {
     ? `${switchName === "fern" ? "The fern" : "The moss"} commutator now closes its branch. Electricity can flow through the circuit until the switch is pressed again.`
     : `${switchName === "fern" ? "The fern" : "The moss"} branch is open. Pressing the flora separates the contacts and stops that part of the electrical flow.`;
   switchGuide.classList.add("visible");
-  const circuitFlows = floraSwitches.every((item) => pressedSwitches.has(item.dataset.switch));
+  const circuitFlows = floraSwitches.every((item) => pressedSwitches.has(item.dataset.switch)) && rotorOneClockwise !== rotorTwoClockwise;
   circuit.classList.toggle("flowing", circuitFlows);
   circuitStatus.textContent = circuitFlows ? "FLOW: COMPLETE" : "FLOW: OFF";
   currentSuccess.classList.toggle("visible", circuitFlows);
@@ -95,6 +103,40 @@ function interactWithSwitch(switchElement) {
   }
   playTone(isPressed ? 740 : 330, 0.13);
 }
+
+function updateRotorDirection(element, directionLabel, clockwise) {
+  element.classList.toggle("reversed", !clockwise);
+  directionLabel.textContent = clockwise ? "CW" : "CCW";
+  element.setAttribute("aria-label", `${clockwise ? "Clockwise" : "Counterclockwise"} rotating rotor`);
+  const commutatorsAligned = floraSwitches.every((item) => pressedSwitches.has(item.dataset.switch));
+  const rotorsConnected = rotorOneClockwise !== rotorTwoClockwise;
+  rotorConnections.classList.toggle("linked", rotorsConnected);
+  rotorLinkStatus.textContent = rotorsConnected ? "ROTOR LINK: CONNECTED" : "ROTOR LINK: ALIGNING";
+  if (commutatorsAligned && rotorsConnected) {
+    circuit.classList.add("flowing");
+    circuitStatus.textContent = "FLOW: COMPLETE";
+    currentSuccess.classList.add("visible");
+    currentSuccess.setAttribute("aria-hidden", "false");
+  } else if (commutatorsAligned) {
+    circuit.classList.remove("flowing");
+    circuitStatus.textContent = "FLOW: WAITING FOR ROTORS";
+    currentSuccess.classList.remove("visible");
+    currentSuccess.setAttribute("aria-hidden", "true");
+  }
+}
+
+setInterval(() => {
+  rotorOneClockwise = !rotorOneClockwise;
+  updateRotorDirection(rotorOne, rotorOneDirection, rotorOneClockwise);
+}, 3200);
+
+setInterval(() => {
+  rotorTwoClockwise = !rotorTwoClockwise;
+  updateRotorDirection(rotorTwo, rotorTwoDirection, rotorTwoClockwise);
+}, 4100);
+
+updateRotorDirection(rotorOne, rotorOneDirection, rotorOneClockwise);
+updateRotorDirection(rotorTwo, rotorTwoDirection, rotorTwoClockwise);
 
 function updateSwitchInteraction() {
   const playerRect = player.getBoundingClientRect();

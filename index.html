@@ -20,7 +20,7 @@
         <span class="brand-mark">V</span>
         <span>VERDANT</span>
       </a>
-      <div class="level-tag"><span></span> LEVEL 01 · BOTANICAL TRAINING ROOM</div>
+      <div class="level-tag"><span></span> LEVEL 02 · ROTATING CONSERVATORY</div>
       <button class="sound-control" id="soundToggle" aria-label="Toggle sound" type="button">
         <span id="soundIcon">♪</span>
       </button>
@@ -67,12 +67,33 @@
         <span class="switch-label">MOSS COMMUTATOR</span>
       </button>
 
+      <div class="rotor rotor-one" id="rotorOne" aria-label="Clockwise rotating rotor">
+        <span class="rotor-ring"></span>
+        <span class="rotor-blade blade-one"></span>
+        <span class="rotor-blade blade-two"></span>
+        <span class="rotor-core">R1</span>
+        <span class="rotor-direction" id="rotorOneDirection">CW</span>
+      </div>
+      <div class="rotor rotor-two" id="rotorTwo" aria-label="Counterclockwise rotating rotor">
+        <span class="rotor-ring"></span>
+        <span class="rotor-blade blade-one"></span>
+        <span class="rotor-blade blade-two"></span>
+        <span class="rotor-core">R2</span>
+        <span class="rotor-direction" id="rotorTwoDirection">CCW</span>
+      </div>
+
       <div class="circuit" aria-label="Electrical flow circuit">
         <span class="circuit-terminal source-terminal" aria-hidden="true">SOURCE</span>
         <span class="circuit-terminal load-terminal" aria-hidden="true">LOAD</span>
         <span class="circuit-line"></span>
         <span class="flow-dot"></span>
         <span class="circuit-status" id="circuitStatus">FLOW: OFF</span>
+      </div>
+
+      <div class="rotor-connections" id="rotorConnections">
+        <span class="rotor-wire wire-one"></span>
+        <span class="rotor-wire wire-two"></span>
+        <span class="rotor-link-status" id="rotorLinkStatus">ROTOR LINK: ALIGNING</span>
       </div>
 
       <div class="current-success" id="currentSuccess" role="status" aria-live="polite" aria-hidden="true">
@@ -106,7 +127,7 @@
       <div class="hud" id="hud" aria-live="polite">
         <div class="objective">
           <span class="objective-icon">✦</span>
-          <div><small>OBJECTIVE</small><strong>Explore the conservatory</strong></div>
+          <div><small>OBJECTIVE</small><strong>Align the rotor-based circuit</strong></div>
         </div>
         <div class="movement-hint"><kbd>A</kbd><kbd>D</kbd> MOVE <kbd>SPACE</kbd> JUMP <kbd>E</kbd> INTERACT</div>
       </div>
