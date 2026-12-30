@@ -48,6 +48,7 @@ const unstableTiles = new Map();
 let continuousCharge = 0;
 let levelFinished = false;
 let respawning = false;
+let interactionCombo = 0;
 
 const platformElements = [...document.querySelectorAll(".platform:not(.platform-ground)")];
 const platformRects = () => platformElements
@@ -178,7 +179,16 @@ function interactWithSwitch(switchElement) {
     : `${switchName === "fern" ? "The fern" : "The moss"} branch is open. Pressing the flora separates the contacts and stops that part of the electrical flow.`;
   switchGuide.classList.add("visible");
   updateElectricalPaths();
+  interactionCombo += 1;
+  if (interactionCombo >= 2 && circuitFlowsForChallenge()) {
+    syncText.textContent = "COMBINED ROUTE ALIGNED — JUMP WHEN THE ROTOR LINK IS LIVE";
+  }
   playTone(isPressed ? 740 : 330, 0.13);
+}
+
+function circuitFlowsForChallenge() {
+  return floraSwitches.every((item) => pressedSwitches.has(item.dataset.switch)) &&
+    rotorOneClockwise !== rotorTwoClockwise;
 }
 
 function updateElectricalPaths() {

@@ -241,6 +241,14 @@ button, a { font: inherit; }
   filter:brightness(.35);
   pointer-events:none;
 }
+.challenge-platform {
+  width:13%;
+  height:30px;
+  z-index:13;
+}
+.challenge-platform-one { left:31%; bottom:29%; }
+.challenge-platform-two { left:61%; bottom:43%; }
+.challenge-platform-three { left:72%; bottom:24%; }
 .unstable-platform.triggered::after {
   animation:crumbWarning .25s ease-in-out infinite alternate;
 }
