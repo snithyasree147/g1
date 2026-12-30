@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#071b16">
+  <title>Verdant — Botanical Training Room</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="game" aria-label="Verdant botanical platform game">
+    <div class="ambient ambient-one"></div>
+    <div class="ambient ambient-two"></div>
+
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Verdant home">
+        <span class="brand-mark">V</span>
+        <span>VERDANT</span>
+      </a>
+      <div class="level-tag"><span></span> LEVEL 01 · BOTANICAL TRAINING ROOM</div>
+      <button class="sound-control" id="soundToggle" aria-label="Toggle sound" type="button">
+        <span id="soundIcon">♪</span>
+      </button>
+    </header>
+
+    <section class="viewport" id="viewport">
+      <div class="glass-structure" aria-hidden="true">
+        <div class="dome">
+          <span class="beam beam-one"></span>
+          <span class="beam beam-two"></span>
+          <span class="beam beam-three"></span>
+          <span class="beam beam-four"></span>
+        </div>
+      </div>
+
+      <div class="sunbeam sunbeam-one"></div>
+      <div class="sunbeam sunbeam-two"></div>
+      <div class="mist mist-one"></div>
+      <div class="mist mist-two"></div>
+
+      <div class="plant plant-left" aria-hidden="true">
+        <i class="stem"></i><i class="leaf l1"></i><i class="leaf l2"></i><i class="leaf l3"></i><i class="leaf l4"></i>
+      </div>
+      <div class="plant plant-right" aria-hidden="true">
+        <i class="stem"></i><i class="leaf l1"></i><i class="leaf l2"></i><i class="leaf l3"></i><i class="leaf l4"></i>
+      </div>
+      <div class="fern fern-left" aria-hidden="true">❧</div>
+      <div class="fern fern-right" aria-hidden="true">❧</div>
+
+      <div class="platform platform-ground">
+        <div class="soil"></div>
+        <div class="grass"></div>
+      </div>
+      <div class="platform platform-low"><div class="soil"></div><div class="grass"></div></div>
+      <div class="platform platform-mid"><div class="soil"></div><div class="grass"></div></div>
+      <div class="platform platform-high"><div class="soil"></div><div class="grass"></div></div>
+
+      <div class="player" id="player" aria-label="Player character">
+        <div class="player-shadow"></div>
+        <div class="character">
+          <div class="scarf"></div>
+          <div class="head"><span class="face">•‿•</span></div>
+          <div class="body"></div>
+          <div class="leg leg-left"></div>
+          <div class="leg leg-right"></div>
+        </div>
+      </div>
+
+      <div class="intro" id="intro">
+        <p class="eyebrow">A WORLD OF QUIET DISCOVERY</p>
+        <h1>Verdant</h1>
+        <p class="subtitle">BOTANICAL TRAINING ROOM</p>
+        <p class="description">Learn to move through the living conservatory.<br>Every great journey begins with a first step.</p>
+        <button class="start-button" id="startButton" type="button">
+          <span>BEGIN TRAINING</span>
+          <b aria-hidden="true">→</b>
+        </button>
+        <div class="controls-hint">PRESS <kbd>ENTER</kbd> TO BEGIN</div>
+      </div>
+
+      <div class="hud" id="hud" aria-live="polite">
+        <div class="objective">
+          <span class="objective-icon">✦</span>
+          <div><small>OBJECTIVE</small><strong>Explore the conservatory</strong></div>
+        </div>
+        <div class="movement-hint"><kbd>A</kbd><kbd>D</kbd> MOVE <kbd>SPACE</kbd> JUMP</div>
+      </div>
+    </section>
+
+    <footer>
+      <div>FIELD GUIDE <span>01 / 05</span></div>
+      <div class="footer-note">GROW YOUR CONFIDENCE, ONE PLATFORM AT A TIME.</div>
+      <div>THE CONSERVATORY <span>●</span></div>
+    </footer>
+  </main>
+  <script src="game.js"></script>
+</body>
+</html>
