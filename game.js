@@ -5,6 +5,12 @@ const player = document.getElementById("player");
 const viewport = document.getElementById("viewport");
 const soundToggle = document.getElementById("soundToggle");
 const soundIcon = document.getElementById("soundIcon");
+const switchGuide = document.getElementById("switchGuide");
+const guideText = document.getElementById("guideText");
+const interactionPrompt = document.getElementById("interactionPrompt");
+const circuit = document.querySelector(".circuit");
+const circuitStatus = document.getElementById("circuitStatus");
+const floraSwitches = [...document.querySelectorAll(".flora-switch")];
 
 let active = false;
 let soundOn = false;
@@ -15,6 +21,9 @@ let velocityY = 0;
 let grounded = true;
 let lastTime = 0;
 const keys = new Set();
+const pressedSwitches = new Set();
+let guideShown = false;
+let nearbySwitch = null;
 
 const platformElements = [...document.querySelectorAll(".platform:not(.platform-ground)")];
 const platformRects = () => platformElements.map((platform) => {
@@ -49,8 +58,48 @@ function startGame() {
   hud.classList.add("visible");
   player.style.left = `${x}px`;
   player.style.bottom = `${y}px`;
+  switchGuide.classList.add("visible");
+  setTimeout(() => {
+    if (!guideShown) switchGuide.classList.remove("visible");
+  }, 9000);
   playTone(523, 0.12);
   requestAnimationFrame(update);
+}
+
+function interactWithSwitch(switchElement) {
+  if (!active || !switchElement) return;
+  const switchName = switchElement.dataset.switch;
+  if (pressedSwitches.has(switchName)) {
+    pressedSwitches.delete(switchName);
+  } else {
+    pressedSwitches.add(switchName);
+  }
+  const isPressed = pressedSwitches.has(switchName);
+  switchElement.classList.toggle("pressed", isPressed);
+  switchElement.setAttribute("aria-pressed", String(isPressed));
+  guideShown = true;
+  guideText.textContent = isPressed
+    ? `${switchName === "fern" ? "The fern" : "The moss"} commutator now closes its branch. Electricity can flow through the circuit until the switch is pressed again.`
+    : `${switchName === "fern" ? "The fern" : "The moss"} branch is open. Pressing the flora separates the contacts and stops that part of the electrical flow.`;
+  switchGuide.classList.add("visible");
+  const circuitFlows = pressedSwitches.size > 0;
+  circuit.classList.toggle("flowing", circuitFlows);
+  circuitStatus.textContent = circuitFlows ? "FLOW: ACTIVE" : "FLOW: OFF";
+  playTone(isPressed ? 740 : 330, 0.13);
+}
+
+function updateSwitchInteraction() {
+  const playerRect = player.getBoundingClientRect();
+  nearbySwitch = null;
+  floraSwitches.forEach((switchElement) => {
+    const rect = switchElement.getBoundingClientRect();
+    const closeHorizontally = playerRect.right > rect.left - 30 && playerRect.left < rect.right + 30;
+    const closeVertically = playerRect.bottom > rect.top - 24 && playerRect.top < rect.bottom + 24;
+    const near = closeHorizontally && closeVertically;
+    switchElement.classList.toggle("nearby", near);
+    if (near) nearbySwitch = switchElement;
+  });
+  interactionPrompt.classList.toggle("visible", Boolean(nearbySwitch));
 }
 
 function update(time) {
@@ -96,6 +145,7 @@ function update(time) {
     }
   }
   player.style.bottom = `${y}px`;
+  updateSwitchInteraction();
   requestAnimationFrame(update);
 }
 
@@ -111,10 +161,15 @@ document.addEventListener("keydown", (event) => {
   if (["ArrowLeft", "ArrowRight", "ArrowUp", "Space", "KeyA", "KeyD", "KeyW"].includes(event.code)) event.preventDefault();
   if (event.code === "Enter") startGame();
   if (event.code === "Space" || event.code === "ArrowUp" || event.code === "KeyW") jump();
+  if (event.code === "KeyE" && !event.repeat) interactWithSwitch(nearbySwitch);
   keys.add(event.code);
 });
 document.addEventListener("keyup", (event) => keys.delete(event.code));
 window.addEventListener("blur", () => keys.clear());
+
+floraSwitches.forEach((switchElement) => {
+  switchElement.addEventListener("click", () => interactWithSwitch(switchElement));
+});
 
 soundToggle.addEventListener("click", () => {
   soundOn = !soundOn;

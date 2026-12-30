@@ -58,6 +58,21 @@
       <div class="platform platform-mid"><div class="soil"></div><div class="grass"></div></div>
       <div class="platform platform-high"><div class="soil"></div><div class="grass"></div></div>
 
+      <button class="flora-switch switch-one" type="button" data-switch="fern" aria-label="Press the fern commutator switch">
+        <span class="switch-leaves">❧</span>
+        <span class="switch-label">FERN COMMUTATOR</span>
+      </button>
+      <button class="flora-switch switch-two" type="button" data-switch="moss" aria-label="Press the moss commutator switch">
+        <span class="switch-leaves">✦</span>
+        <span class="switch-label">MOSS COMMUTATOR</span>
+      </button>
+
+      <div class="circuit" aria-label="Electrical flow circuit">
+        <span class="circuit-line"></span>
+        <span class="flow-dot"></span>
+        <span class="circuit-status" id="circuitStatus">FLOW: OFF</span>
+      </div>
+
       <div class="player" id="player" aria-label="Player character">
         <div class="player-shadow"></div>
         <div class="character">
@@ -86,8 +101,18 @@
           <span class="objective-icon">✦</span>
           <div><small>OBJECTIVE</small><strong>Explore the conservatory</strong></div>
         </div>
-        <div class="movement-hint"><kbd>A</kbd><kbd>D</kbd> MOVE <kbd>SPACE</kbd> JUMP</div>
+        <div class="movement-hint"><kbd>A</kbd><kbd>D</kbd> MOVE <kbd>SPACE</kbd> JUMP <kbd>E</kbd> INTERACT</div>
       </div>
+
+      <aside class="switch-guide" id="switchGuide" aria-live="polite">
+        <span class="guide-icon">⚡</span>
+        <div>
+          <small>PRESSED-FLORA COMMUTATOR</small>
+          <p id="guideText">Move close to a switch and press <kbd>E</kbd>. Each switch opens or closes part of the electrical circuit.</p>
+        </div>
+      </aside>
+
+      <div class="interaction-prompt" id="interactionPrompt"><kbd>E</kbd> <span>PRESS COMMUTATOR</span></div>
     </section>
 
     <footer>
