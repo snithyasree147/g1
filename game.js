@@ -64,6 +64,7 @@ let lastSporeContact = 0;
 let cleanZoneTime = 0;
 let avoidanceStreak = 0;
 const directCurrentLimit = 65;
+let combinedMechanicComplete = false;
 
 function updateSporeCollisions(time) {
   if (!active || respawning) return;
@@ -267,7 +268,9 @@ function interactWithSwitch(switchElement) {
 
 function circuitFlowsForChallenge() {
   return floraSwitches.every((item) => pressedSwitches.has(item.dataset.switch)) &&
-    rotorOneClockwise !== rotorTwoClockwise;
+    rotorOneClockwise !== rotorTwoClockwise &&
+    rotorTwoClockwise !== rotorThreeClockwise &&
+    contamination < directCurrentLimit;
 }
 
 function updateElectricalPaths() {
@@ -278,8 +281,8 @@ function updateElectricalPaths() {
   const circuitFlows = commutatorsAligned && rotorsConnected && hazardsClear;
   challengeMeter.classList.toggle("charged", circuitFlows);
   challengeHint.textContent = circuitFlows
-    ? "Stable electrical path — maintain alignment."
-    : "Maintain both commutators and opposing rotor directions.";
+    ? "Combined route stable — maintain all mechanisms."
+    : "Align all commutators, avoid spores, and use the moving/crumbling route.";
   rotorConnections.classList.toggle("linked", rotorsConnected);
   rotorLinkStatus.textContent = rotorsConnected ? "ROTOR LINK: CONNECTED" : "ROTOR LINK: ALIGNING";
   rotorOne.classList.toggle("sync-target", circuitFlows);
@@ -311,6 +314,7 @@ function updateContinuousCurrent(delta) {
   const rotorsConnected = rotorOneClockwise !== rotorTwoClockwise &&
     rotorTwoClockwise !== rotorThreeClockwise;
   const circuitFlows = commutatorsAligned && rotorsConnected && contamination < directCurrentLimit;
+  combinedMechanicComplete = circuitFlows && checkpointReached;
   if (circuitFlows && !levelFinished) {
     continuousCharge = Math.min(100, continuousCharge + delta * 0.7);
   } else if (!circuitFlows) {
@@ -319,7 +323,7 @@ function updateContinuousCurrent(delta) {
   const roundedCharge = Math.round(continuousCharge);
   chargeValue.textContent = `${roundedCharge}%`;
   chargeBar.style.width = `${roundedCharge}%`;
-  if (roundedCharge >= 100 && checkpointReached && !levelFinished) {
+  if (roundedCharge >= 100 && combinedMechanicComplete && !levelFinished) {
     levelFinished = true;
     levelComplete.classList.add("visible");
     levelComplete.setAttribute("aria-hidden", "false");
@@ -337,7 +341,7 @@ function updateCheckpoint() {
       playerRect.top < checkpointRect.bottom) {
     checkpointReached = true;
     checkpoint.classList.add("active");
-    challengeHint.textContent = "Checkpoint reached — sustain the electrical connection.";
+    challengeHint.textContent = "Checkpoint reached — sustain all mechanisms through the finale.";
     playTone(920, 0.18);
   }
 }
