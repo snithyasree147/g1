@@ -65,6 +65,7 @@ let cleanZoneTime = 0;
 let avoidanceStreak = 0;
 const directCurrentLimit = 65;
 let combinedMechanicComplete = false;
+let restorationStarted = false;
 
 function updateSporeCollisions(time) {
   if (!active || respawning) return;
@@ -279,10 +280,13 @@ function updateElectricalPaths() {
     rotorTwoClockwise !== rotorThreeClockwise;
   const hazardsClear = contamination < directCurrentLimit;
   const circuitFlows = commutatorsAligned && rotorsConnected && hazardsClear;
+  if (circuitFlows && !restorationStarted) restorationStarted = true;
   challengeMeter.classList.toggle("charged", circuitFlows);
   challengeHint.textContent = circuitFlows
-    ? "Combined route stable — maintain all mechanisms."
-    : "Align all commutators, avoid spores, and use the moving/crumbling route.";
+    ? "Power restoration active — maintain direct current."
+    : restorationStarted
+      ? "Restoration interrupted — reactivate all commutators."
+      : "Activate every commutator and maintain direct current.";
   rotorConnections.classList.toggle("linked", rotorsConnected);
   rotorLinkStatus.textContent = rotorsConnected ? "ROTOR LINK: CONNECTED" : "ROTOR LINK: ALIGNING";
   rotorOne.classList.toggle("sync-target", circuitFlows);
@@ -300,7 +304,7 @@ function updateElectricalPaths() {
   currentSuccess.classList.toggle("visible", circuitFlows);
   if (circuitFlows) {
     currentSuccess.setAttribute("aria-hidden", "false");
-    currentSuccess.querySelector("strong").textContent = "Rotors synchronized — electrical paths complete!";
+    currentSuccess.querySelector("strong").textContent = "Direct current stable — power restoration in progress!";
     if (!successfulAlignment) playTone(880, 0.22);
     successfulAlignment = true;
   } else {
@@ -325,6 +329,8 @@ function updateContinuousCurrent(delta) {
   chargeBar.style.width = `${roundedCharge}%`;
   if (roundedCharge >= 100 && combinedMechanicComplete && !levelFinished) {
     levelFinished = true;
+    chargeValue.textContent = "RESTORED";
+    chargeBar.style.width = "100%";
     levelComplete.classList.add("visible");
     levelComplete.setAttribute("aria-hidden", "false");
     playTone(1046, 0.35);
