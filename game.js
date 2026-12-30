@@ -44,11 +44,14 @@ let rotorTwoClockwise = false;
 let successfulAlignment = false;
 let standingPlatform = null;
 let movingPlatformOffsets = new Map();
+const unstableTiles = new Map();
 let continuousCharge = 0;
 let levelFinished = false;
 
 const platformElements = [...document.querySelectorAll(".platform:not(.platform-ground)")];
-const platformRects = () => platformElements.map((platform) => {
+const platformRects = () => platformElements
+  .filter((platform) => !platform.classList.contains("collapsed"))
+  .map((platform) => {
   const rect = platform.getBoundingClientRect();
   return {
     left: rect.left,
@@ -58,6 +61,29 @@ const platformRects = () => platformElements.map((platform) => {
     element: platform
   };
 });
+
+function updateUnstableTiles(time) {
+  unstableTiles.forEach((tileState, tile) => {
+    if (!tileState.triggered) return;
+    const remaining = Math.max(0, tileState.collapseAt - time);
+    const countdown = tile.querySelector(".tile-countdown");
+    countdown.textContent = `${(remaining / 1000).toFixed(1)}s`;
+    if (remaining <= 0) {
+      tile.classList.remove("triggered");
+      tile.classList.add("collapsed");
+      tileState.collapsed = true;
+      countdown.textContent = "";
+    }
+  });
+}
+
+function triggerUnstableTile(tile) {
+  if (!tile.classList.contains("unstable-platform") || unstableTiles.get(tile)?.triggered) return;
+  unstableTiles.set(tile, { triggered: true, collapsed: false, collapseAt: performance.now() + 2000 });
+  tile.classList.add("triggered");
+  tile.querySelector(".tile-countdown").textContent = "2.0s";
+  playTone(220, 0.12);
+}
 
 function updateMovingPlatforms(time) {
   document.querySelectorAll(".moving-platform").forEach((platform) => {
@@ -217,6 +243,7 @@ function update(time) {
   const delta = Math.min((time - lastTime) / 16.67 || 1, 2);
   lastTime = time;
   updateMovingPlatforms(time);
+  updateUnstableTiles(time);
   updateContinuousCurrent(delta);
   const speed = 4.2 * delta;
   const oldX = x;
@@ -254,6 +281,7 @@ function update(time) {
       velocityY = 0;
       grounded = true;
       standingPlatform = platform.element;
+      if (platform.element.classList.contains("unstable-platform")) triggerUnstableTile(platform.element);
       break;
     }
   }

@@ -227,6 +227,38 @@ button, a { font: inherit; }
   background:#17382d;
   transform:translateX(-50%);
 }
+.unstable-platform {
+  border-color:rgba(213,133,96,.55);
+  background:linear-gradient(180deg,#80604e 0 22%,#3c3028 23% 100%);
+  transition:opacity .35s, filter .35s;
+}
+.unstable-platform.triggered {
+  animation:floorWarning .18s ease-in-out infinite alternate;
+  box-shadow:0 14px 24px rgba(0,0,0,.23), 0 0 16px rgba(213,133,96,.38);
+}
+.unstable-platform.collapsed {
+  opacity:.18;
+  filter:brightness(.35);
+  pointer-events:none;
+}
+.unstable-platform .tile-countdown {
+  position:absolute;
+  left:50%;
+  top:-24px;
+  min-width:22px;
+  padding:2px 5px;
+  border:1px solid rgba(213,133,96,.55);
+  background:rgba(7,27,22,.86);
+  color:#e2aa82;
+  font-size:8px;
+  letter-spacing:.08em;
+  text-align:center;
+  transform:translateX(-50%);
+  opacity:0;
+  transition:.2s;
+}
+.unstable-platform.triggered .tile-countdown { opacity:1; }
+@keyframes floorWarning { to { transform:translateY(2px); filter:brightness(1.22); } }
 
 .flora-switch {
   position:absolute;
