@@ -106,6 +106,23 @@
         <span id="syncText">ROTOR PATHS NOT SYNCHRONIZED</span>
       </div>
 
+      <div class="challenge-meter" id="challengeMeter" aria-live="polite">
+        <div class="meter-heading">
+          <span>CONTINUOUS CURRENT</span>
+          <strong id="chargeValue">0%</strong>
+        </div>
+        <div class="meter-track"><span id="chargeBar"></span></div>
+        <small id="challengeHint">Maintain both commutators and opposing rotor directions.</small>
+      </div>
+
+      <div class="level-complete" id="levelComplete" role="status" aria-live="polite" aria-hidden="true">
+        <span class="complete-mark">✓</span>
+        <p>LEVEL 02 COMPLETE</p>
+        <h2>Current Sustained</h2>
+        <small>Rotating conservatory circuit stabilized.</small>
+        <button type="button" id="continueButton">CONTINUE EXPLORING</button>
+      </div>
+
       <div class="player" id="player" aria-label="Player character">
         <div class="player-shadow"></div>
         <div class="character">
@@ -132,7 +149,7 @@
       <div class="hud" id="hud" aria-live="polite">
         <div class="objective">
           <span class="objective-icon">✦</span>
-          <div><small>OBJECTIVE</small><strong>Jump between moving platforms</strong></div>
+          <div><small>OBJECTIVE</small><strong>Sustain current and complete the circuit</strong></div>
         </div>
         <div class="movement-hint"><kbd>A</kbd><kbd>D</kbd> MOVE <kbd>SPACE</kbd> JUMP <kbd>E</kbd> INTERACT</div>
       </div>

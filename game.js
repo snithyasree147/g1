@@ -19,6 +19,12 @@ const rotorConnections = document.getElementById("rotorConnections");
 const rotorLinkStatus = document.getElementById("rotorLinkStatus");
 const syncFeedback = document.getElementById("syncFeedback");
 const syncText = document.getElementById("syncText");
+const challengeMeter = document.getElementById("challengeMeter");
+const chargeValue = document.getElementById("chargeValue");
+const chargeBar = document.getElementById("chargeBar");
+const challengeHint = document.getElementById("challengeHint");
+const levelComplete = document.getElementById("levelComplete");
+const continueButton = document.getElementById("continueButton");
 const floraSwitches = [...document.querySelectorAll(".flora-switch")];
 
 let active = false;
@@ -38,6 +44,8 @@ let rotorTwoClockwise = false;
 let successfulAlignment = false;
 let standingPlatform = null;
 let movingPlatformOffsets = new Map();
+let continuousCharge = 0;
+let levelFinished = false;
 
 const platformElements = [...document.querySelectorAll(".platform:not(.platform-ground)")];
 const platformRects = () => platformElements.map((platform) => {
@@ -122,6 +130,10 @@ function updateElectricalPaths() {
   const commutatorsAligned = floraSwitches.every((item) => pressedSwitches.has(item.dataset.switch));
   const rotorsConnected = rotorOneClockwise !== rotorTwoClockwise;
   const circuitFlows = commutatorsAligned && rotorsConnected;
+  challengeMeter.classList.toggle("charged", circuitFlows);
+  challengeHint.textContent = circuitFlows
+    ? "Stable electrical path — maintain alignment."
+    : "Maintain both commutators and opposing rotor directions.";
   rotorConnections.classList.toggle("linked", rotorsConnected);
   rotorLinkStatus.textContent = rotorsConnected ? "ROTOR LINK: CONNECTED" : "ROTOR LINK: ALIGNING";
   rotorOne.classList.toggle("sync-target", circuitFlows);
@@ -143,6 +155,26 @@ function updateElectricalPaths() {
   } else {
     currentSuccess.setAttribute("aria-hidden", "true");
     successfulAlignment = false;
+  }
+}
+
+function updateContinuousCurrent(delta) {
+  const commutatorsAligned = floraSwitches.every((item) => pressedSwitches.has(item.dataset.switch));
+  const rotorsConnected = rotorOneClockwise !== rotorTwoClockwise;
+  const circuitFlows = commutatorsAligned && rotorsConnected;
+  if (circuitFlows && !levelFinished) {
+    continuousCharge = Math.min(100, continuousCharge + delta * 0.7);
+  } else if (!circuitFlows) {
+    continuousCharge = Math.max(0, continuousCharge - delta * 1.2);
+  }
+  const roundedCharge = Math.round(continuousCharge);
+  chargeValue.textContent = `${roundedCharge}%`;
+  chargeBar.style.width = `${roundedCharge}%`;
+  if (roundedCharge >= 100 && !levelFinished) {
+    levelFinished = true;
+    levelComplete.classList.add("visible");
+    levelComplete.setAttribute("aria-hidden", "false");
+    playTone(1046, 0.35);
   }
 }
 
@@ -185,6 +217,7 @@ function update(time) {
   const delta = Math.min((time - lastTime) / 16.67 || 1, 2);
   lastTime = time;
   updateMovingPlatforms(time);
+  updateContinuousCurrent(delta);
   const speed = 4.2 * delta;
   const oldX = x;
   const movingLeft = keys.has("ArrowLeft") || keys.has("KeyA");
@@ -251,6 +284,11 @@ window.addEventListener("blur", () => keys.clear());
 
 floraSwitches.forEach((switchElement) => {
   switchElement.addEventListener("click", () => interactWithSwitch(switchElement));
+});
+
+continueButton.addEventListener("click", () => {
+  levelComplete.classList.remove("visible");
+  levelComplete.setAttribute("aria-hidden", "true");
 });
 
 soundToggle.addEventListener("click", () => {
