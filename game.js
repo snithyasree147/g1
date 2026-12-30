@@ -47,6 +47,7 @@ let movingPlatformOffsets = new Map();
 const unstableTiles = new Map();
 let continuousCharge = 0;
 let levelFinished = false;
+let respawning = false;
 
 const platformElements = [...document.querySelectorAll(".platform:not(.platform-ground)")];
 const platformRects = () => platformElements
@@ -73,8 +74,28 @@ function updateUnstableTiles(time) {
       tile.classList.add("collapsed");
       tileState.collapsed = true;
       countdown.textContent = "";
+      tile.style.visibility = "hidden";
     }
   });
+}
+
+function respawnPlayer() {
+  if (respawning) return;
+  respawning = true;
+  player.classList.add("respawning");
+  playTone(180, 0.22);
+  setTimeout(() => {
+    x = viewport.clientWidth * 0.1;
+    y = 52;
+    velocityY = 0;
+    grounded = true;
+    standingPlatform = null;
+    player.style.left = `${x}px`;
+    player.style.bottom = `${y}px`;
+    player.classList.remove("respawning");
+    respawning = false;
+    resetCrumbledTiles();
+  }, 450);
 }
 
 function triggerUnstableTile(tile) {
@@ -83,6 +104,14 @@ function triggerUnstableTile(tile) {
   tile.classList.add("triggered");
   tile.querySelector(".tile-countdown").textContent = "2.0s";
   playTone(220, 0.12);
+}
+
+function resetCrumbledTiles() {
+  document.querySelectorAll(".unstable-platform.collapsed").forEach((tile) => {
+    tile.classList.remove("collapsed");
+    tile.style.visibility = "";
+    unstableTiles.delete(tile);
+  });
 }
 
 function updateMovingPlatforms(time) {
@@ -270,6 +299,8 @@ function update(time) {
     velocityY = 0;
     grounded = true;
   }
+
+  if (y < -110 && !respawning) respawnPlayer();
 
   const platforms = platformRects();
   for (const platform of platforms) {

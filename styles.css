@@ -241,6 +241,19 @@ button, a { font: inherit; }
   filter:brightness(.35);
   pointer-events:none;
 }
+.unstable-platform.triggered::after {
+  animation:crumbWarning .25s ease-in-out infinite alternate;
+}
+@keyframes crumbWarning {
+  from { transform:translateY(0); background:rgba(213,133,96,.45); }
+  to { transform:translateY(5px); background:rgba(213,133,96,.12); }
+}
+.player.respawning {
+  opacity:.25;
+  filter:brightness(2);
+  transform:scale(.72);
+  transition:opacity .45s, filter .45s, transform .45s;
+}
 .unstable-platform .tile-countdown {
   position:absolute;
   left:50%;
