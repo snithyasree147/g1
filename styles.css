@@ -407,6 +407,7 @@ button, a { font: inherit; }
 .flora-switch.pressed .switch-leaves { transform:translateY(4px) scale(.92); }
 .switch-one { left:24%; bottom:18%; }
 .switch-two { right:17%; bottom:53%; }
+.switch-three { left:54%; bottom:35%; }
 .switch-leaves {
   position:absolute;
   left:50%;

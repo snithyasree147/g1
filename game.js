@@ -60,6 +60,7 @@ let contamination = 0;
 let lastSporeContact = 0;
 let cleanZoneTime = 0;
 let avoidanceStreak = 0;
+const directCurrentLimit = 65;
 
 function updateSporeCollisions(time) {
   if (!active || respawning) return;
@@ -248,9 +249,10 @@ function interactWithSwitch(switchElement) {
   switchElement.classList.toggle("pressed", isPressed);
   switchElement.setAttribute("aria-pressed", String(isPressed));
   guideShown = true;
+  const switchLabel = switchName === "fern" ? "The fern" : switchName === "moss" ? "The moss" : "The bloom";
   guideText.textContent = isPressed
-    ? `${switchName === "fern" ? "The fern" : "The moss"} commutator now closes its branch. Electricity can flow through the circuit until the switch is pressed again.`
-    : `${switchName === "fern" ? "The fern" : "The moss"} branch is open. Pressing the flora separates the contacts and stops that part of the electrical flow.`;
+    ? `${switchLabel} commutator now closes its branch. Electricity can flow through the circuit until the switch is pressed again.`
+    : `${switchLabel} branch is open. Pressing the flora separates the contacts and stops that part of the electrical flow.`;
   switchGuide.classList.add("visible");
   updateElectricalPaths();
   interactionCombo += 1;
@@ -268,7 +270,8 @@ function circuitFlowsForChallenge() {
 function updateElectricalPaths() {
   const commutatorsAligned = floraSwitches.every((item) => pressedSwitches.has(item.dataset.switch));
   const rotorsConnected = rotorOneClockwise !== rotorTwoClockwise;
-  const circuitFlows = commutatorsAligned && rotorsConnected;
+  const hazardsClear = contamination < directCurrentLimit;
+  const circuitFlows = commutatorsAligned && rotorsConnected && hazardsClear;
   challengeMeter.classList.toggle("charged", circuitFlows);
   challengeHint.textContent = circuitFlows
     ? "Stable electrical path — maintain alignment."
@@ -280,9 +283,11 @@ function updateElectricalPaths() {
   syncFeedback.classList.toggle("synced", circuitFlows);
   syncText.textContent = circuitFlows
     ? "ROTOR PATHS SYNCHRONIZED"
-    : commutatorsAligned
+    : contamination >= directCurrentLimit
+      ? "DIRECT CURRENT INTERRUPTED — MOVE OUT OF SPORE DENSITY"
+      : commutatorsAligned
       ? "COMMUTATORS READY — WAITING FOR ROTOR ALIGNMENT"
-      : "ADJUST BOTH COMMUTATORS TO COMPLETE THE PATH";
+      : "ADJUST ALL COMMUTATORS TO COMPLETE THE PATH";
   circuit.classList.toggle("flowing", circuitFlows);
   circuitStatus.textContent = circuitFlows ? "FLOW: SYNCHRONIZED" : "FLOW: OFF";
   currentSuccess.classList.toggle("visible", circuitFlows);
@@ -300,7 +305,7 @@ function updateElectricalPaths() {
 function updateContinuousCurrent(delta) {
   const commutatorsAligned = floraSwitches.every((item) => pressedSwitches.has(item.dataset.switch));
   const rotorsConnected = rotorOneClockwise !== rotorTwoClockwise;
-  const circuitFlows = commutatorsAligned && rotorsConnected;
+  const circuitFlows = commutatorsAligned && rotorsConnected && contamination < directCurrentLimit;
   if (circuitFlows && !levelFinished) {
     continuousCharge = Math.min(100, continuousCharge + delta * 0.7);
   } else if (!circuitFlows) {
