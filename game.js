@@ -58,10 +58,15 @@ let interactionCombo = 0;
 let checkpointReached = false;
 let contamination = 0;
 let lastSporeContact = 0;
+let cleanZoneTime = 0;
+let avoidanceStreak = 0;
 
 function updateSporeCollisions(time) {
   if (!active || respawning) return;
   const playerRect = player.getBoundingClientRect();
+  const playerCenter = playerRect.left + playerRect.width / 2;
+  const safeZone = document.querySelector(".safe-zone").getBoundingClientRect();
+  const inSafeZone = playerCenter >= safeZone.left && playerCenter <= safeZone.right;
   let contacted = false;
   document.querySelectorAll(".spore").forEach((spore) => {
     const rect = spore.getBoundingClientRect();
@@ -73,8 +78,14 @@ function updateSporeCollisions(time) {
   if (contacted) {
     contamination = Math.min(100, contamination + 0.55);
     lastSporeContact = time;
+    avoidanceStreak = 0;
   } else {
     contamination = Math.max(0, contamination - 0.18);
+    cleanZoneTime += inSafeZone ? 33 : 16.67;
+    if (cleanZoneTime > 3000) {
+      avoidanceStreak += 1;
+      cleanZoneTime = 0;
+    }
   }
   const rounded = Math.round(contamination);
   contaminationValue.textContent = `${rounded}%`;
@@ -85,6 +96,8 @@ function updateSporeCollisions(time) {
     contaminationWarning.textContent = "Danger: severe spore contamination!";
   } else if (rounded >= 35) {
     contaminationWarning.textContent = "Warning: contamination increasing.";
+  } else if (avoidanceStreak > 0) {
+    contaminationWarning.textContent = `Safe route maintained · avoidance streak ${avoidanceStreak}.`;
   } else {
     contaminationWarning.textContent = "Spore exposure is clear.";
   }

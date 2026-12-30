@@ -196,6 +196,35 @@ button, a { font: inherit; }
   to { transform:translate3d(112vw, var(--end-y), 0); }
 }
 
+.zone-label {
+  position:absolute;
+  z-index:8;
+  display:grid;
+  place-items:center;
+  height:28px;
+  border:1px solid rgba(243,234,214,.16);
+  background:rgba(7,27,22,.52);
+  color:rgba(243,234,214,.48);
+  font-size:7px;
+  letter-spacing:.16em;
+  pointer-events:none;
+}
+.safe-zone {
+  left:4%;
+  bottom:12%;
+  width:130px;
+  border-color:rgba(169,215,191,.36);
+  color:#a9d7bf;
+}
+.contaminated-zone {
+  right:4%;
+  top:27%;
+  width:180px;
+  border-color:rgba(221,197,129,.42);
+  color:#dac780;
+  background:rgba(58,48,20,.24);
+}
+
 .plant {
   position:absolute;
   bottom:0;
