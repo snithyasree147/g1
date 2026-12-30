@@ -15,6 +15,8 @@ const rotorOne = document.getElementById("rotorOne");
 const rotorTwo = document.getElementById("rotorTwo");
 const rotorOneDirection = document.getElementById("rotorOneDirection");
 const rotorTwoDirection = document.getElementById("rotorTwoDirection");
+const rotorThree = document.getElementById("rotorThree");
+const rotorThreeDirection = document.getElementById("rotorThreeDirection");
 const rotorConnections = document.getElementById("rotorConnections");
 const rotorLinkStatus = document.getElementById("rotorLinkStatus");
 const syncFeedback = document.getElementById("syncFeedback");
@@ -47,6 +49,7 @@ let guideShown = false;
 let nearbySwitch = null;
 let rotorOneClockwise = true;
 let rotorTwoClockwise = false;
+let rotorThreeClockwise = true;
 let successfulAlignment = false;
 let standingPlatform = null;
 let movingPlatformOffsets = new Map();
@@ -269,7 +272,8 @@ function circuitFlowsForChallenge() {
 
 function updateElectricalPaths() {
   const commutatorsAligned = floraSwitches.every((item) => pressedSwitches.has(item.dataset.switch));
-  const rotorsConnected = rotorOneClockwise !== rotorTwoClockwise;
+  const rotorsConnected = rotorOneClockwise !== rotorTwoClockwise &&
+    rotorTwoClockwise !== rotorThreeClockwise;
   const hazardsClear = contamination < directCurrentLimit;
   const circuitFlows = commutatorsAligned && rotorsConnected && hazardsClear;
   challengeMeter.classList.toggle("charged", circuitFlows);
@@ -304,7 +308,8 @@ function updateElectricalPaths() {
 
 function updateContinuousCurrent(delta) {
   const commutatorsAligned = floraSwitches.every((item) => pressedSwitches.has(item.dataset.switch));
-  const rotorsConnected = rotorOneClockwise !== rotorTwoClockwise;
+  const rotorsConnected = rotorOneClockwise !== rotorTwoClockwise &&
+    rotorTwoClockwise !== rotorThreeClockwise;
   const circuitFlows = commutatorsAligned && rotorsConnected && contamination < directCurrentLimit;
   if (circuitFlows && !levelFinished) {
     continuousCharge = Math.min(100, continuousCharge + delta * 0.7);
@@ -354,8 +359,14 @@ setInterval(() => {
   updateRotorDirection(rotorTwo, rotorTwoDirection, rotorTwoClockwise);
 }, 4100);
 
+setInterval(() => {
+  rotorThreeClockwise = !rotorThreeClockwise;
+  updateRotorDirection(rotorThree, rotorThreeDirection, rotorThreeClockwise);
+}, 2700);
+
 updateRotorDirection(rotorOne, rotorOneDirection, rotorOneClockwise);
 updateRotorDirection(rotorTwo, rotorTwoDirection, rotorTwoClockwise);
+updateRotorDirection(rotorThree, rotorThreeDirection, rotorThreeClockwise);
 
 function updateSwitchInteraction() {
   const playerRect = player.getBoundingClientRect();

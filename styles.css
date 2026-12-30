@@ -309,6 +309,15 @@ button, a { font: inherit; }
 .challenge-platform-one { left:31%; bottom:29%; }
 .challenge-platform-two { left:61%; bottom:43%; }
 .challenge-platform-three { left:72%; bottom:24%; }
+.finale-platform { width:12%;height:28px;z-index:13; }
+.finale-platform-one { left:38%; bottom:51%; }
+.finale-platform-two { left:68%; bottom:68%; }
+.finale-platform-three { left:82%; bottom:39%; }
+.rotor-three { left:58%; bottom:72%; }
+.rotor-three .rotor-ring,
+.rotor-three .rotor-blade { animation:rotateClockwise 2.6s linear infinite; }
+.rotor-three.reversed .rotor-ring,
+.rotor-three.reversed .rotor-blade { animation-name:rotateCounterClockwise; }
 .checkpoint {
   position:absolute;
   z-index:14;
