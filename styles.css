@@ -165,6 +165,37 @@ button, a { font: inherit; }
 .mist-one { left:-100px; }
 .mist-two { right:-100px; bottom:27%; }
 
+.spore-drift {
+  position:absolute;
+  z-index:7;
+  inset:0;
+  overflow:hidden;
+  pointer-events:none;
+}
+.spore {
+  position:absolute;
+  width:var(--size);
+  height:var(--size);
+  border:1px solid rgba(221,197,129,.55);
+  border-radius:50%;
+  background:rgba(221,197,129,.18);
+  box-shadow:0 0 8px rgba(221,197,129,.22);
+  opacity:.7;
+  animation:sporeDrift var(--duration) linear infinite;
+  animation-delay:var(--delay);
+}
+.spore::after {
+  content:"";
+  position:absolute;
+  inset:35%;
+  border-radius:50%;
+  background:rgba(243,234,214,.6);
+}
+@keyframes sporeDrift {
+  from { transform:translate3d(-12vw, var(--start-y), 0); }
+  to { transform:translate3d(112vw, var(--end-y), 0); }
+}
+
 .plant {
   position:absolute;
   bottom:0;

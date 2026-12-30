@@ -26,6 +26,7 @@ const challengeHint = document.getElementById("challengeHint");
 const levelComplete = document.getElementById("levelComplete");
 const continueButton = document.getElementById("continueButton");
 const checkpoint = document.getElementById("checkpoint");
+const sporeDrift = document.getElementById("sporeDrift");
 const floraSwitches = [...document.querySelectorAll(".flora-switch")];
 
 let active = false;
@@ -51,6 +52,27 @@ let levelFinished = false;
 let respawning = false;
 let interactionCombo = 0;
 let checkpointReached = false;
+
+function createSporeField() {
+  const fragment = document.createDocumentFragment();
+  for (let i = 0; i < 26; i += 1) {
+    const spore = document.createElement("span");
+    const size = 4 + (i % 5);
+    const duration = 12 + (i % 7) * 2;
+    const startY = 12 + (i * 17) % 70;
+    const endY = 8 + (i * 23) % 76;
+    spore.className = "spore";
+    spore.style.setProperty("--size", `${size}px`);
+    spore.style.setProperty("--duration", `${duration}s`);
+    spore.style.setProperty("--delay", `${-(i * 1.37)}s`);
+    spore.style.setProperty("--start-y", `${startY}vh`);
+    spore.style.setProperty("--end-y", `${endY}vh`);
+    fragment.appendChild(spore);
+  }
+  sporeDrift.appendChild(fragment);
+}
+
+createSporeField();
 
 const platformElements = [...document.querySelectorAll(".platform:not(.platform-ground)")];
 const platformRects = () => platformElements
