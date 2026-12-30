@@ -714,6 +714,12 @@ button, a { font: inherit; }
 .level-complete h2 { margin:0;font-family:"Playfair Display",serif;font-size:34px;font-weight:600; }
 .level-complete small { display:block;margin:10px 0 22px;color:rgba(243,234,214,.55);font-size:10px; }
 .level-complete button { padding:11px 18px;border:1px solid rgba(243,234,214,.55);color:var(--cream);background:transparent;font-size:8px;letter-spacing:.16em;cursor:pointer; }
+.completion-status { display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:18px 0 12px;padding:12px 0;border-top:1px solid rgba(243,234,214,.12);border-bottom:1px solid rgba(243,234,214,.12); }
+.completion-status span { color:rgba(243,234,214,.45);font-size:7px;letter-spacing:.12em; }
+.completion-status strong { display:block;margin-top:5px;color:#e7c977;font-size:11px; }
+.victory-message { margin:14px 0;color:var(--cream);font-family:"Playfair Display",serif;font-size:18px; }
+.victory-actions { display:flex;justify-content:center;gap:10px; }
+.victory-actions button:last-child { border-color:#e7c977;color:#e7c977; }
 
 .player {
   position:absolute;

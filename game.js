@@ -27,6 +27,7 @@ const chargeBar = document.getElementById("chargeBar");
 const challengeHint = document.getElementById("challengeHint");
 const levelComplete = document.getElementById("levelComplete");
 const continueButton = document.getElementById("continueButton");
+const restartButton = document.getElementById("restartButton");
 const checkpoint = document.getElementById("checkpoint");
 const sporeDrift = document.getElementById("sporeDrift");
 const contaminationMeter = document.getElementById("contaminationMeter");
@@ -475,6 +476,10 @@ floraSwitches.forEach((switchElement) => {
 continueButton.addEventListener("click", () => {
   levelComplete.classList.remove("visible");
   levelComplete.setAttribute("aria-hidden", "true");
+});
+
+restartButton.addEventListener("click", () => {
+  window.location.reload();
 });
 
 soundToggle.addEventListener("click", () => {
