@@ -36,6 +36,8 @@ let nearbySwitch = null;
 let rotorOneClockwise = true;
 let rotorTwoClockwise = false;
 let successfulAlignment = false;
+let standingPlatform = null;
+let movingPlatformOffsets = new Map();
 
 const platformElements = [...document.querySelectorAll(".platform:not(.platform-ground)")];
 const platformRects = () => platformElements.map((platform) => {
@@ -44,9 +46,27 @@ const platformRects = () => platformElements.map((platform) => {
     left: rect.left,
     right: rect.right,
     top: rect.top,
-    bottom: rect.bottom
+    bottom: rect.bottom,
+    element: platform
   };
 });
+
+function updateMovingPlatforms(time) {
+  document.querySelectorAll(".moving-platform").forEach((platform) => {
+    const previousOffset = movingPlatformOffsets.get(platform) || { x: 0, y: 0 };
+    const axis = platform.dataset.axis;
+    const distance = Number(platform.dataset.distance);
+    const speed = Number(platform.dataset.speed);
+    const travel = Math.sin(time * 0.001 * speed) * distance;
+    const offset = axis === "x" ? { x: travel, y: 0 } : { x: 0, y: travel };
+    platform.style.transform = `translate(${offset.x}px, ${offset.y}px)`;
+    if (platform === standingPlatform) {
+      x += offset.x - previousOffset.x;
+      y -= offset.y - previousOffset.y;
+    }
+    movingPlatformOffsets.set(platform, offset);
+  });
+}
 
 function playTone(frequency = 440, duration = 0.08) {
   if (!soundOn) return;
@@ -164,6 +184,7 @@ function update(time) {
   if (!active) return;
   const delta = Math.min((time - lastTime) / 16.67 || 1, 2);
   lastTime = time;
+  updateMovingPlatforms(time);
   const speed = 4.2 * delta;
   const oldX = x;
   const movingLeft = keys.has("ArrowLeft") || keys.has("KeyA");
@@ -199,9 +220,11 @@ function update(time) {
       y = viewportBottom - platform.top;
       velocityY = 0;
       grounded = true;
+      standingPlatform = platform.element;
       break;
     }
   }
+  if (!grounded) standingPlatform = null;
   player.style.bottom = `${y}px`;
   updateSwitchInteraction();
   requestAnimationFrame(update);
@@ -211,6 +234,7 @@ function jump() {
   if (!active || !grounded) return;
   velocityY = 10.5;
   grounded = false;
+  standingPlatform = null;
   playTone(660, 0.09);
 }
 

@@ -210,6 +210,23 @@ button, a { font: inherit; }
 .platform-low { left:22%; bottom:18%; width:19%; }
 .platform-mid { left:47%; bottom:35%; width:19%; }
 .platform-high { right:15%; bottom:53%; width:16%; }
+.moving-platform {
+  will-change:transform;
+  border-color:rgba(216,182,106,.45);
+  box-shadow:0 14px 24px rgba(0,0,0,.23), 0 0 14px rgba(216,182,106,.13);
+}
+.moving-platform::before {
+  content:"";
+  position:absolute;
+  left:50%;
+  top:-13px;
+  width:7px;
+  height:7px;
+  border:1px solid rgba(216,182,106,.55);
+  border-radius:50%;
+  background:#17382d;
+  transform:translateX(-50%);
+}
 
 .flora-switch {
   position:absolute;
