@@ -249,6 +249,33 @@ button, a { font: inherit; }
 .challenge-platform-one { left:31%; bottom:29%; }
 .challenge-platform-two { left:61%; bottom:43%; }
 .challenge-platform-three { left:72%; bottom:24%; }
+.checkpoint {
+  position:absolute;
+  z-index:14;
+  left:82%;
+  bottom:24%;
+  display:grid;
+  justify-items:center;
+  width:70px;
+  color:rgba(243,234,214,.55);
+  pointer-events:none;
+}
+.checkpoint-beacon {
+  width:18px;
+  height:18px;
+  border:1px solid rgba(243,234,214,.5);
+  border-radius:50%;
+  background:rgba(7,27,22,.9);
+  box-shadow:0 0 14px rgba(169,215,191,.18);
+}
+.checkpoint.active .checkpoint-beacon {
+  border-color:#e7c977;
+  background:#e7c977;
+  box-shadow:0 0 18px #e7c977;
+  animation:checkpointPulse 1.2s ease-out infinite;
+}
+.checkpoint-label { margin-top:7px;font-size:6px;letter-spacing:.16em; }
+@keyframes checkpointPulse { 50% { transform:scale(1.35);opacity:.65; } }
 .unstable-platform.triggered::after {
   animation:crumbWarning .25s ease-in-out infinite alternate;
 }

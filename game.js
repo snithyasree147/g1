@@ -25,6 +25,7 @@ const chargeBar = document.getElementById("chargeBar");
 const challengeHint = document.getElementById("challengeHint");
 const levelComplete = document.getElementById("levelComplete");
 const continueButton = document.getElementById("continueButton");
+const checkpoint = document.getElementById("checkpoint");
 const floraSwitches = [...document.querySelectorAll(".flora-switch")];
 
 let active = false;
@@ -49,6 +50,7 @@ let continuousCharge = 0;
 let levelFinished = false;
 let respawning = false;
 let interactionCombo = 0;
+let checkpointReached = false;
 
 const platformElements = [...document.querySelectorAll(".platform:not(.platform-ground)")];
 const platformRects = () => platformElements
@@ -235,11 +237,26 @@ function updateContinuousCurrent(delta) {
   const roundedCharge = Math.round(continuousCharge);
   chargeValue.textContent = `${roundedCharge}%`;
   chargeBar.style.width = `${roundedCharge}%`;
-  if (roundedCharge >= 100 && !levelFinished) {
+  if (roundedCharge >= 100 && checkpointReached && !levelFinished) {
     levelFinished = true;
     levelComplete.classList.add("visible");
     levelComplete.setAttribute("aria-hidden", "false");
     playTone(1046, 0.35);
+  }
+}
+
+function updateCheckpoint() {
+  const playerRect = player.getBoundingClientRect();
+  const checkpointRect = checkpoint.getBoundingClientRect();
+  if (!checkpointReached &&
+      playerRect.right > checkpointRect.left &&
+      playerRect.left < checkpointRect.right &&
+      playerRect.bottom > checkpointRect.top &&
+      playerRect.top < checkpointRect.bottom) {
+    checkpointReached = true;
+    checkpoint.classList.add("active");
+    challengeHint.textContent = "Checkpoint reached — sustain the electrical connection.";
+    playTone(920, 0.18);
   }
 }
 
@@ -284,6 +301,7 @@ function update(time) {
   updateMovingPlatforms(time);
   updateUnstableTiles(time);
   updateContinuousCurrent(delta);
+  updateCheckpoint();
   const speed = 4.2 * delta;
   const oldX = x;
   const movingLeft = keys.has("ArrowLeft") || keys.has("KeyA");
