@@ -27,6 +27,10 @@ const levelComplete = document.getElementById("levelComplete");
 const continueButton = document.getElementById("continueButton");
 const checkpoint = document.getElementById("checkpoint");
 const sporeDrift = document.getElementById("sporeDrift");
+const contaminationMeter = document.getElementById("contaminationMeter");
+const contaminationValue = document.getElementById("contaminationValue");
+const contaminationBar = document.getElementById("contaminationBar");
+const contaminationWarning = document.getElementById("contaminationWarning");
 const floraSwitches = [...document.querySelectorAll(".flora-switch")];
 
 let active = false;
@@ -52,6 +56,39 @@ let levelFinished = false;
 let respawning = false;
 let interactionCombo = 0;
 let checkpointReached = false;
+let contamination = 0;
+let lastSporeContact = 0;
+
+function updateSporeCollisions(time) {
+  if (!active || respawning) return;
+  const playerRect = player.getBoundingClientRect();
+  let contacted = false;
+  document.querySelectorAll(".spore").forEach((spore) => {
+    const rect = spore.getBoundingClientRect();
+    if (playerRect.right > rect.left && playerRect.left < rect.right &&
+        playerRect.bottom > rect.top && playerRect.top < rect.bottom) {
+      contacted = true;
+    }
+  });
+  if (contacted) {
+    contamination = Math.min(100, contamination + 0.55);
+    lastSporeContact = time;
+  } else {
+    contamination = Math.max(0, contamination - 0.18);
+  }
+  const rounded = Math.round(contamination);
+  contaminationValue.textContent = `${rounded}%`;
+  contaminationBar.style.width = `${rounded}%`;
+  contaminationMeter.classList.toggle("warning", rounded >= 35);
+  contaminationMeter.classList.toggle("danger", rounded >= 70);
+  if (rounded >= 70) {
+    contaminationWarning.textContent = "Danger: severe spore contamination!";
+  } else if (rounded >= 35) {
+    contaminationWarning.textContent = "Warning: contamination increasing.";
+  } else {
+    contaminationWarning.textContent = "Spore exposure is clear.";
+  }
+}
 
 function createSporeField() {
   const fragment = document.createDocumentFragment();
@@ -322,6 +359,7 @@ function update(time) {
   lastTime = time;
   updateMovingPlatforms(time);
   updateUnstableTiles(time);
+  updateSporeCollisions(time);
   updateContinuousCurrent(delta);
   updateCheckpoint();
   const speed = 4.2 * delta;

@@ -633,6 +633,26 @@ button, a { font: inherit; }
 .challenge-meter small { color:rgba(243,234,214,.42);font-size:7px;letter-spacing:.08em; }
 .challenge-meter.charged { border-color:rgba(216,182,106,.55);box-shadow:0 0 18px rgba(216,182,106,.12); }
 
+.contamination-meter {
+  position:absolute;
+  z-index:27;
+  left:4.2vw;
+  top:92px;
+  width:210px;
+  padding:10px 12px;
+  border:1px solid rgba(221,197,129,.22);
+  background:rgba(7,27,22,.84);
+}
+.contamination-meter > div:first-child { display:flex;justify-content:space-between;color:rgba(243,234,214,.58);font-size:7px;letter-spacing:.14em; }
+.contamination-meter strong { color:#dac780; }
+.contamination-track { height:4px;margin:7px 0 6px;background:rgba(243,234,214,.12); }
+.contamination-track span { display:block;width:0;height:100%;background:#dac780;box-shadow:0 0 8px #dac780;transition:width .2s; }
+.contamination-meter small { color:rgba(243,234,214,.42);font-size:7px;letter-spacing:.06em; }
+.contamination-meter.warning { border-color:rgba(213,133,96,.6);box-shadow:0 0 16px rgba(213,133,96,.12); }
+.contamination-meter.warning strong,.contamination-meter.warning small { color:#e2aa82; }
+.contamination-meter.danger { animation:warningFlash .7s ease-in-out infinite alternate; }
+@keyframes warningFlash { to { border-color:#df745f;box-shadow:0 0 22px rgba(223,116,95,.24); } }
+
 .level-complete {
   position:absolute;
   z-index:40;
